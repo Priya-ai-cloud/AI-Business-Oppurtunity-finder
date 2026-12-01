@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}AI Analysis Results | AI Business Opportunity Finder{% endblock %}
+
+{% block content %}
+<!-- Top Header & Action Buttons -->
+<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge rounded-pill text-bg-dark border border-secondary border-opacity-25 px-3 py-1">
+                <i class="bi bi-building me-1 text-primary"></i>{{ analysis.department }}
+            </span>
+            {% if is_saved %}
+            <span class="badge rounded-pill bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-1">
+                <i class="bi bi-bookmark-check-fill me-1"></i>Saved to History
+            </span>
+            {% endif %}
+            {% if analysis.created_at %}
+            <span class="text-secondary small">
+                <i class="bi bi-calendar3 me-1"></i>{{ analysis.created_at.strftime('%b %d, %Y at %H:%M UTC') }}
+            </span>
+            {% endif %}
+        </div>
+        <h1 class="h3 fw-bold mb-0">{{ analysis.business_activity }}</h1>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        {% if not is_saved %}
+        <form method="POST" action="{{ url_for('save_analysis') }}" class="d-inline">
+            <button type="submit" class="btn btn-gradient">
+                <i class="bi bi-bookmark-plus-fill me-2"></i>Save Analysis
+            </button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('analyzer') }}" class="btn btn-outline-dark-subtle">
+            <i class="bi bi-plus-circle me-1"></i>Analyze Another Activity
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark-subtle">
+            <i class="bi bi-grid-1x2 me-1"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+{% if is_demo %}
+<div class="alert alert-warning alert-custom mb-4" role="alert">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <div>
+            <strong>Demo Mode Report:</strong> This preview was generated offline because live Gemini API access
+            was unavailable. Configure <code>GEMINI_API_KEY</code> in <code>.env</code> for live Gemini AI analysis.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Input Context Summary -->
+<section class="surface-card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="text-secondary small text-uppercase fw-semibold mb-1">Business Problem</div>
+            <p class="mb-0">{{ analysis.business_problem }}</p>
+        </div>
+        <div class="col-md-6">
+            <div class="text-secondary small text-uppercase fw-semibold mb-1">Current Process</div>
+            <p class="mb-0 text-secondary">
+                {{ analysis.current_process if analysis.current_process else "Not specified" }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Section A: AI Suitability Classification -->
+<section class="surface-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">
+            <span class="text-primary me-1">A.</span> AI Suitability Classification
+        </h2>
+        {% if analysis.classification == 'Suitable' %}
+            <span class="classification-badge lg badge-suitable">
+                <i class="bi bi-check-circle-fill"></i> SUITABLE
+            </span>
+        {% elif analysis.classification == 'Partially Suitable' %}
+            <span class="classification-badge lg badge-partial">
+                <i class="bi bi-exclamation-triangle-fill"></i> PARTIALLY SUITABLE
+            </span>
+        {% else %}
+            <span class="classification-badge lg badge-unsuitable">
+                <i class="bi bi-x-octagon-fill"></i> UNSUITABLE
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="p-3 rounded-3 mb-3" style="background-color: rgba(255, 255, 255, 0.03);">
+        {% if analysis.classification == 'Suitable' %}
+            <p class="small text-success fw-semibold mb-1">
+                AI can perform or significantly assist with this activity.
+            </p>
+        {% elif analysis.classification == 'Partially Suitable' %}
+            <p class="small text-warning fw-semibold mb-1">
+                AI can assist with the activity, but human judgment and supervision are necessary.
+            </p>
+        {% else %}
+            <p class="small text-danger fw-semibold mb-1">
+                AI should not be used as the primary solution because the task requires human judgment, empathy, accountability, or physical intervention.
+            </p>
+        {% endif %}
+        <p class="mb-0">{{ analysis.reason }}</p>
+    </div>
+</section>
+
+<!-- Section B: Recommended AI Capabilities -->
+<section class="surface-card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">
+        <span class="text-primary me-1">B.</span> Recommended AI Capabilities
+    </h2>
+
+    {% if analysis.recommended_capabilities %}
+    <div class="row g-3">
+        {% for cap in analysis.recommended_capabilities %}
+        <div class="col-md-6">
+            <div class="capability-box">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    {% if 'Predict' in cap.name %}
+                        <i class="bi bi-graph-up text-primary fs-5"></i>
+                    {% elif 'Recommend' in cap.name %}
+                        <i class="bi bi-stars text-warning fs-5"></i>
+                    {% elif 'Recogni' in cap.name %}
+                        <i class="bi bi-eye-fill text-info fs-5"></i>
+                    {% else %}
+                        <i class="bi bi-file-earmark-text-fill text-success fs-5"></i>
+                    {% endif %}
+                    <h3 class="h6 fw-bold mb-0">{{ cap.name }}</h3>
+                </div>
+                <p class="text-secondary small mb-0">{{ cap.explanation }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary mb-0">
+        No AI automation capabilities are recommended as a primary solution for this activity.
+    </p>
+    {% endif %}
+</section>
+
+<!-- Section C: Human Supervision & Risks -->
+<section class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+                <span class="text-primary me-1">C.</span> Human Supervision
+            </h2>
+            <p class="mb-0">{{ analysis.human_supervision }}</p>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+                <i class="bi bi-shield-exclamation text-warning me-2"></i>Risks &amp; Limitations
+            </h2>
+            <p class="mb-0">{{ analysis.risks_and_limitations }}</p>
+        </div>
+    </div>
+</section>
+
+<!-- Section D & E: Business Benefits & Implementation Suggestions -->
+<section class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+                <span class="text-primary me-1">D.</span> Business Benefits
+            </h2>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                {% for benefit in analysis.business_benefits %}
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
+                    <span>{{ benefit }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="surface-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">
+                <span class="text-primary me-1">E.</span> Implementation Suggestions
+            </h2>
+            <ol class="ps-3 d-flex flex-column gap-2 mb-0">
+                {% for suggestion in analysis.implementation_suggestions %}
+                <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+</section>
+
+{% if is_saved %}
+<div class="d-flex justify-content-between align-items-center pt-2">
+    <a href="{{ url_for('history') }}" class="btn btn-outline-dark-subtle">
+        <i class="bi bi-arrow-left me-1"></i> Back to Analysis History
+    </a>
+    <form method="POST"
+          action="{{ url_for('delete_analysis', analysis_id=analysis.id) }}"
+          onsubmit="return confirm('Delete this analysis permanently?');">
+        <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash me-1"></i>Delete Analysis
+        </button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

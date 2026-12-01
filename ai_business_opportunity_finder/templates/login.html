@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Login | AI Business Opportunity Finder{% endblock %}
+
+{% block auth_content %}
+<div class="text-center mb-4">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Application Logo" class="auth-logo mb-3">
+    <h1 class="h4 fw-bold mb-1">AI Business Opportunity Finder</h1>
+    <p class="text-secondary small mb-0">Sign in to evaluate AI opportunities across your organization</p>
+</div>
+
+<form method="POST" action="{{ url_for('login') }}" novalidate>
+    <div class="mb-3">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email"
+               class="form-control"
+               id="email"
+               name="email"
+               value="{{ email or '' }}"
+               placeholder="manager@company.com"
+               required
+               autocomplete="email">
+    </div>
+
+    <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+            <input type="password"
+                   class="form-control"
+                   id="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   required
+                   autocomplete="current-password">
+            <button class="btn btn-toggle-password"
+                    type="button"
+                    data-toggle-password="password"
+                    aria-label="Show or hide password">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-gradient w-100 py-2 mb-3">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+    </button>
+</form>
+
+<div class="text-center pt-2 border-top border-secondary border-opacity-10">
+    <span class="text-secondary small">Don't have an account?</span>
+    <a href="{{ url_for('signup') }}" class="small fw-semibold ms-1">Create an account</a>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History | AI Business Opportunity Finder{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Analysis History</h1>
+        <p class="text-secondary mb-0">Review, filter, and manage your saved AI opportunity reports.</p>
+    </div>
+    <a href="{{ url_for('analyzer') }}" class="btn btn-gradient">
+        <i class="bi bi-plus-circle-fill me-2"></i>New Analysis
+    </a>
+</div>
+
+<!-- Filter Controls -->
+<section class="surface-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('history') }}" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="filterDepartment" class="form-label small mb-1">Filter by Department</label>
+            <select id="filterDepartment" name="department" class="form-select form-select-sm">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>
+                    {{ dept }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="filterClassification" class="form-label small mb-1">Filter by Classification</label>
+            <select id="filterClassification" name="classification" class="form-select form-select-sm">
+                <option value="">All Classifications</option>
+                <option value="Suitable" {% if classification_filter == 'Suitable' %}selected{% endif %}>Suitable</option>
+                <option value="Partially Suitable" {% if classification_filter == 'Partially Suitable' %}selected{% endif %}>Partially Suitable</option>
+                <option value="Unsuitable" {% if classification_filter == 'Unsuitable' %}selected{% endif %}>Unsuitable</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-gradient btn-sm px-3">Apply Filters</button>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-dark-subtle btn-sm">Reset</a>
+        </div>
+    </form>
+</section>
+
+<!-- Saved Reports Table -->
+<section class="surface-card overflow-hidden">
+    {% if analyses %}
+    <div class="table-responsive">
+        <table class="table table-dark-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Analysis ID</th>
+                    <th>Department</th>
+                    <th>Business Activity</th>
+                    <th>AI Classification</th>
+                    <th>Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in analyses %}
+                <tr>
+                    <td class="text-secondary fw-semibold">#{{ item.id }}</td>
+                    <td>{{ item.department }}</td>
+                    <td class="fw-medium">{{ item.business_activity }}</td>
+                    <td>
+                        {% if item.classification == 'Suitable' %}
+                            <span class="classification-badge badge-suitable">
+                                <i class="bi bi-check-circle-fill"></i> Suitable
+                            </span>
+                        {% elif item.classification == 'Partially Suitable' %}
+                            <span class="classification-badge badge-partial">
+                                <i class="bi bi-exclamation-circle-fill"></i> Partially Suitable
+                            </span>
+                        {% else %}
+                            <span class="classification-badge badge-unsuitable">
+                                <i class="bi bi-x-circle-fill"></i> Unsuitable
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-secondary small">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                            <a href="{{ url_for('view_saved_result', analysis_id=item.id) }}"
+                               class="btn btn-outline-dark-subtle btn-sm">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                            <form method="POST"
+                                  action="{{ url_for('delete_analysis', analysis_id=item.id) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete Analysis #{{ item.id }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 px-3">
+        <i class="bi bi-folder2-open fs-1 text-secondary mb-2 d-block"></i>
+        <h2 class="h6 fw-bold mb-1">No matching analyses found</h2>
+        <p class="text-secondary small mb-3">
+            {% if department_filter or classification_filter %}
+                Try clearing your filters or start a new AI opportunity analysis.
+            {% else %}
+                Run your first evaluation in the Opportunity Analyzer and click "Save Analysis" to store it here.
+            {% endif %}
+        </p>
+        <a href="{{ url_for('analyzer') }}" class="btn btn-gradient btn-sm">
+            Start New Analysis
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

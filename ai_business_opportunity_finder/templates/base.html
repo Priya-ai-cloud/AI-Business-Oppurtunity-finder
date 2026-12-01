@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Business Opportunity Finder{% endblock %}</title>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Custom Dark Theme Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <!-- Mobile Top Navigation Bar -->
+    <header class="mobile-topbar">
+        <div class="d-flex align-items-center gap-2">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="32" height="32">
+            <span class="fw-bold small">AI Opportunity Finder</span>
+        </div>
+        <button id="sidebarToggleBtn" class="btn btn-outline-dark-subtle btn-sm" type="button" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+    </header>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-wrapper">
+        <!-- Fixed Sidebar Navigation -->
+        <aside id="appSidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AI Business Opportunity Finder Logo">
+                <div>
+                    <div class="brand-title">AI Opportunity Finder</div>
+                    <div class="brand-subtitle">Business Intelligence</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <a href="{{ url_for('dashboard') }}"
+                   class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('analyzer') }}"
+                   class="sidebar-link {% if request.endpoint in ['analyzer', 'results'] %}active{% endif %}">
+                    <i class="bi bi-stars"></i>
+                    <span>Opportunity Analyzer</span>
+                </a>
+                <a href="{{ url_for('history') }}"
+                   class="sidebar-link {% if request.endpoint in ['history', 'view_saved_result'] %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Analysis History</span>
+                </a>
+
+                <div class="mt-auto pt-3 border-top border-secondary border-opacity-10">
+                    <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar">
+                        {{ current_user.full_name[0]|upper }}
+                    </div>
+                    <div class="user-meta">
+                        <div class="user-name">{{ current_user.full_name }}</div>
+                        <div class="user-email">{{ current_user.email }}</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-4">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show alert-custom" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    <!-- Centered Authentication Shell (Login & Signup) -->
+    <div class="auth-shell">
+        <div class="auth-card">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-3">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show alert-custom py-2 px-3 small" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block auth_content %}{% endblock %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bootstrap 5 JS Bundle & Custom Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

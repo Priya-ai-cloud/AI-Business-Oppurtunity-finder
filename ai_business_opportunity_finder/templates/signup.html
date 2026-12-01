@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up | AI Business Opportunity Finder{% endblock %}
+
+{% block auth_content %}
+<div class="text-center mb-4">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Application Logo" class="auth-logo mb-3">
+    <h1 class="h4 fw-bold mb-1">Create Your Account</h1>
+    <p class="text-secondary small mb-0">Start discovering practical AI opportunities for your team</p>
+</div>
+
+<form id="signupForm" method="POST" action="{{ url_for('signup') }}">
+    <div class="mb-3">
+        <label for="full_name" class="form-label">Full Name</label>
+        <input type="text"
+               class="form-control"
+               id="full_name"
+               name="full_name"
+               value="{{ form_data.full_name or '' }}"
+               placeholder="Alex Morgan"
+               minlength="2"
+               required>
+    </div>
+
+    <div class="mb-3">
+        <label for="email" class="form-label">Email Address</label>
+        <input type="email"
+               class="form-control"
+               id="email"
+               name="email"
+               value="{{ form_data.email or '' }}"
+               placeholder="manager@company.com"
+               required
+               autocomplete="email">
+    </div>
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+            <input type="password"
+                   class="form-control"
+                   id="password"
+                   name="password"
+                   placeholder="Minimum 6 characters"
+                   minlength="6"
+                   required
+                   autocomplete="new-password">
+            <button class="btn btn-toggle-password"
+                    type="button"
+                    data-toggle-password="password"
+                    aria-label="Show or hide password">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label for="confirm_password" class="form-label">Confirm Password</label>
+        <div class="input-group">
+            <input type="password"
+                   class="form-control"
+                   id="confirm_password"
+                   name="confirm_password"
+                   placeholder="Re-enter your password"
+                   minlength="6"
+                   required
+                   autocomplete="new-password">
+            <button class="btn btn-toggle-password"
+                    type="button"
+                    data-toggle-password="confirm_password"
+                    aria-label="Show or hide confirm password">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
+        <div id="passwordMatchFeedback" class="form-text"></div>
+    </div>
+
+    <button type="submit" class="btn btn-gradient w-100 py-2 mb-3">
+        <i class="bi bi-person-plus-fill me-2"></i>Create Account
+    </button>
+</form>
+
+<div class="text-center pt-2 border-top border-secondary border-opacity-10">
+    <span class="text-secondary small">Already have an account?</span>
+    <a href="{{ url_for('login') }}" class="small fw-semibold ms-1">Sign in here</a>
+</div>
+{% endblock %}
